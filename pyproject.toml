@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
-    "matplotlib>=3.11.1",
+    "matplotlib>=3.11.2",
     "numpy>=2.5.1",
     "opencv-python>=5.0.0.93",
     "pandas>=3.0.3",
