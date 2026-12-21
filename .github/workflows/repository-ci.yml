@@ -1,0 +1,40 @@
+name: Repository CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          elif [ -f pyproject.toml ]; then
+            python -c 'import tomllib; from pathlib import Path; print("\n".join(tomllib.loads(Path("pyproject.toml").read_text())["project"]["dependencies"]))' > "$RUNNER_TEMP/project-requirements.txt"
+            python -m pip install -r "$RUNNER_TEMP/project-requirements.txt"
+          fi
+      - name: Run tests when available
+        shell: bash
+        run: |
+          if [ -d tests ] || find . -maxdepth 2 -name 'test_*.py' -print -quit | grep -q .; then
+            python -m pip install pytest
+            python -m pytest -q
+          fi
+      - name: Validate tracked Python and notebook syntax
+        run: python .github/scripts/validate_sources.py
